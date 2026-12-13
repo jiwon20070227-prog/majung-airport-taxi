@@ -360,7 +360,7 @@ function buildPreview() {
   const v = id => $(id).value.trim();
   const lines = [
     `[${CONFIG.brand} 예약 문의]`,
-    `구분: ${dir === "출국" ? "출국 샌딩 (집 → 공항)" : "입국 픽업 (공항 → 집)"}`,
+    `구분: ${dir === "출국" ? "출국 센딩 (집 → 공항)" : "입국 픽업 (공항 → 집)"}`,
     `성함: ${v("name") || "-"}`,
     `연락처: ${v("phone") || "-"}`,
     `날짜/시간: ${v("date") || "-"} ${v("time") || ""}`.trim(),
