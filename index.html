@@ -148,7 +148,7 @@
         <div class="title"><span>예상 영수증</span><span id="r-route"></span></div>
         <div class="line"><span class="k">미터요금 (낮 기준)</span><span class="v" id="r-base"></span></div>
         <div class="line" id="r-night-line"><span class="k" id="r-night-k">심야 할증</span><span class="v" id="r-night"></span></div>
-        <div class="line"><span class="k">통행료 (전기차 할인)</span><span class="v" id="r-toll"></span></div>
+        <div class="line"><span class="k">통행료</span><span class="v" id="r-toll"></span></div>
         <div class="line total"><span class="k">예상 총액</span><span class="v" id="r-total"></span></div>
       </div>
       <p class="note" id="r-note"></p>
@@ -329,7 +329,7 @@ function calc() {
   chips.push("기준: " + entry.src);
   if (nf > 1) chips.push(`심야 ${Math.round((nf - 1) * 100)}% 적용`);
   showResult({route, base, night, nightPct: Math.round((nf - 1) * 100), toll, total,
-    note: "평균 미터요금 범위입니다. 출발 위치·시간대·교통 상황에 따라 달라지며, 통행료는 영수증 금액(전기차 할인) 그대로 받습니다.",
+    note: "평균 미터요금 범위입니다. 출발 위치·시간대·교통 상황에 따라 달라지며, 통행료는 영수증 금액 그대로 받습니다.",
     chips});
 }
 function airportName(a) { return a === "T1" ? "인천공항 T1" : a === "T2" ? "인천공항 T2" : "김포공항"; }
