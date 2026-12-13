@@ -195,8 +195,6 @@
     <h2 id="h-rule">요금 안내</h2>
     <dl class="rules">
       <dt>인천공항</dt><dd>택시 미터기 요금 + 통행료 실비. 저희 차량은 전기차라 영종대교·인천대교 통행료 할인이 적용됩니다.</dd>
-      <dt>김포공항</dt><dd>명동 기준 45,000~50,000원 확정요금.</dd>
-      <dt>심야</dt><dd>22시~04시는 미터기 할증 그대로 받거나, 원하시면 상담 때 확정요금으로 정할 수 있습니다.</dd>
       <dt>결제</dt><dd>카드·현금·계좌이체 모두 가능합니다. 어느 기사님이 모시든 요금은 같습니다.</dd>
       <dt>차량</dt><dd>아이오닉5, 최대 4명. 5명 이상이거나 캐리어가 많으면 함께 일하는 기사님들의 콜밴·대형택시로 배차해 드립니다.</dd>
       <dt>입국 픽업</dt><dd>항공편이 늦어져도 대기료는 없습니다. 출구 피켓 안내는 1만 원이 추가됩니다.</dd>
@@ -312,10 +310,8 @@ function calc() {
   }
 
   if (airport === "GMP") {
-    showResult({route, base: CONFIG.gimpoFixed, night: null, toll: null, total: CONFIG.gimpoFixed,
-      note: "김포공항은 명동 기준 확정요금입니다. 통행료는 없고, 정확한 금액은 상담 때 확정해 드립니다.",
-      chips: ["확정요금", "통행료 없음"]});
-    return;
+    warn.innerHTML = `<strong>김포공항</strong> 요금은 여기서 보여드리지 않습니다. 아래 예약 문의로 출발지와 시간을 보내주시면 예상 요금을 알려드립니다.`;
+    warn.hidden = false; return;
   }
 
   if (!entry) {
@@ -333,7 +329,7 @@ function calc() {
   chips.push("기준: " + entry.src);
   if (nf > 1) chips.push(`심야 ${Math.round((nf - 1) * 100)}% 적용`);
   showResult({route, base, night, nightPct: Math.round((nf - 1) * 100), toll, total,
-    note: "평균 미터요금 범위입니다. 출발 위치·시간대·교통 상황에 따라 달라지며, 통행료는 영수증 기준 실비(전기차 할인)로 받습니다." + (nf > 1 ? " 심야에는 상담 때 확정요금으로 정하실 수도 있습니다." : ""),
+    note: "평균 미터요금 범위입니다. 출발 위치·시간대·교통 상황에 따라 달라지며, 통행료는 영수증 기준 실비(전기차 할인)로 받습니다.",
     chips});
 }
 function airportName(a) { return a === "T1" ? "인천공항 T1" : a === "T2" ? "인천공항 T2" : "김포공항"; }
