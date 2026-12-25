@@ -176,7 +176,7 @@
         <div class="line"><span class="k">통행료</span><span class="v" id="r-toll"></span></div>
         <div class="line total"><span class="k">예상 총액</span><span class="v" id="r-total"></span></div>
       </div>
-      <p class="notice"><strong>예상 금액입니다.</strong> 교통 상황과 이용 시간에 따라 실제 요금은 달라질 수 있습니다.</p>
+      <p class="notice"><strong>예상 금액입니다.</strong> 교통 상황과 이용 시간, 차량 종류(일반택시·콜밴·대형택시)에 따라 실제 요금은 달라질 수 있습니다.</p>
       <p class="note" id="r-note"></p>
       <div class="chips" id="r-chips"></div>
     </div>
@@ -231,7 +231,7 @@
     <p class="note">서울 일반택시 요금 기준: 기본 4,800원(1.6km), 이후 131m 또는 30초당 100원. 심야 할증 22~23시 20%, 23~02시 40%, 02~04시 20%. 서울·인천·고양·김포·부천·광명은 공동사업구역이라 시외할증이 없습니다.</p>
   </section>
 
-  <footer>표시 금액은 예약 확정요금이 아닌 예상 범위입니다. 실제 요금은 교통 상황·운행 시간·경로에 따라 달라지며 미터기와 영수증으로 확인하실 수 있습니다.</footer>
+  <footer>표시 금액은 예약 확정요금이 아닌 예상 범위입니다. 실제 요금은 교통 상황·이용 시간·경로·차량 종류(일반택시·콜밴·대형택시)에 따라 달라지며 미터기와 영수증으로 확인하실 수 있습니다.</footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -446,7 +446,7 @@ function buildPreview() {
     `인원/캐리어: ${$("pax").value}명 / ${$("bags").value}개`,
     `요청: ${v("memo") || "-"}`,
   ];
-  if (window.lastEstimate) lines.push(`조회한 예상요금: ${window.lastEstimate} (교통 상황·이용 시간에 따라 달라질 수 있음)`);
+  if (window.lastEstimate) lines.push(`조회한 예상요금: ${window.lastEstimate} (교통 상황·이용 시간·차량 종류에 따라 달라질 수 있음)`);
   const text = lines.join("\n");
   $("preview").textContent = text;
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
