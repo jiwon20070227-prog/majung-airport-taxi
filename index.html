@@ -82,6 +82,16 @@
   dl.rules { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
   dl.rules dt { color: var(--muted); white-space: nowrap; }
   dl.rules dd { margin: 0; min-width: 0; }
+  .addr-pick { display: grid; gap: 8px; }
+  .addr-btn { background: var(--surface-2); color: var(--muted); border: 2px solid var(--ink); width: 100%; justify-content: flex-start; text-align: left; font-size: 16px; }
+  .addr-btn.on { color: var(--fg); font-weight: 700; }
+  .addr-layer { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .addr-layer .bar { display: flex; justify-content: flex-end; background: var(--surface-2); }
+  .addr-layer .bar button { background: none; color: var(--fg); padding: 8px 14px; font-size: 14px; }
+  #addr-embed { height: 440px; }
+  details.manual summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 4px 0; }
+  details.manual[open] summary { margin-bottom: 8px; }
+  details.manual .inner { display: grid; gap: 14px; }
   footer { font-size: 12px; color: var(--muted); text-align: center; }
   @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 </style>
@@ -103,9 +113,22 @@
         <input type="radio" name="dir" id="dir-in" value="입국"><label for="dir-in">입국 (공항 → 집)</label>
       </div>
     </div>
+    <div class="addr-pick">
+      <div class="field">
+        <label for="addr-open" id="pick-label">출발지 주소</label>
+        <button type="button" class="addr-btn" id="addr-open">🔍 주소나 아파트 이름으로 찾기</button>
+      </div>
+      <div class="addr-layer" id="addr-layer" hidden>
+        <div class="bar"><button type="button" id="addr-close">닫기 ✕</button></div>
+        <div id="addr-embed"></div>
+      </div>
+    </div>
+    <details class="manual" id="manual">
+      <summary>주소 대신 동네로 고르기</summary>
+      <div class="inner">
     <div class="row">
       <div class="field">
-        <label for="sido">출발 지역 (시·도)</label>
+        <label for="sido">지역 (시·도)</label>
         <select id="sido"></select>
       </div>
       <div class="field">
@@ -117,6 +140,8 @@
       <label for="dong">동 (선택)</label>
       <select id="dong"></select>
     </div>
+      </div>
+    </details>
     <div class="row">
       <div class="field">
         <label for="airport">공항</label>
@@ -143,7 +168,7 @@
     </div>
     <button type="button" class="btn-primary" id="calc">예상 요금 보기</button>
 
-    <div id="result" hidden>
+    <div id="result" style="display:grid;gap:10px" hidden>
       <div class="receipt">
         <div class="title"><span>예상 영수증</span><span id="r-route"></span></div>
         <div class="line"><span class="k">미터요금 (낮 기준)</span><span class="v" id="r-base"></span></div>
@@ -151,6 +176,7 @@
         <div class="line"><span class="k">통행료</span><span class="v" id="r-toll"></span></div>
         <div class="line total"><span class="k">예상 총액</span><span class="v" id="r-total"></span></div>
       </div>
+      <p class="notice"><strong>예상 금액입니다.</strong> 교통 상황과 이용 시간에 따라 실제 요금은 달라질 수 있습니다.</p>
       <p class="note" id="r-note"></p>
       <div class="chips" id="r-chips"></div>
     </div>
@@ -294,14 +320,68 @@ function fillDong() {
   } else { f.hidden = true; }
 }
 
+// ===== 주소 검색 (카카오 우편번호 서비스: 키·가입 없이 무료) =====
+// picked: 고른 주소. gu가 null이면 요금표에 없는 지역이라 "문의" 안내로 보낸다.
+let picked = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function mapAddress(sidoName, sigungu, bname) {
+  const sido = ["서울", "경기", "인천"].find(k => (sidoName || "").startsWith(k)) || null;
+  if (!sido) return {sido: null, gu: null, dong: ""};
+  const table = FARES[sido], g = sigungu || "";
+  let gu = null;
+  if (g in table) gu = g;
+  else if (sido === "인천") gu = g === "연수구" && /^송도/.test(bname || "") ? "연수구 (송도)" : "그 외 인천";
+  else if (/^성남시 (수정|중원)구/.test(g)) gu = "성남시 (수정·중원)";
+  else if (/^화성시/.test(g)) gu = "화성시 (동탄)";
+  else if (/^(안양|군포|의왕)시/.test(g)) gu = "안양·군포·의왕";
+  else { const city = g.split(" ")[0]; if (city in table) gu = city; }
+  const sub = gu && table[gu] && table[gu].sub;
+  return {sido, gu, dong: sub && bname in sub ? bname : ""};
+}
+function pickAddress(data) {
+  const m = mapAddress(data.sido, data.sigungu, data.bname);
+  const road = data.userSelectedType === "J" ? (data.jibunAddress || data.autoJibunAddress || data.address) : (data.roadAddress || data.address);
+  picked = {address: road + (data.buildingName ? ` (${data.buildingName})` : ""), place: [data.sido, data.sigungu, data.bname].filter(Boolean).join(" "), gu: m.gu};
+  if (m.gu) { $("sido").value = m.sido; fillGu(); $("gu").value = m.gu; fillDong(); $("dong").value = m.dong; }
+  $("addr-open").textContent = "📍 " + picked.address; $("addr-open").classList.add("on");
+  $("addr-layer").hidden = true; $("manual").open = false;
+  window.lastEstimate = ""; calc(); buildPreview();
+  $("addr-open").scrollIntoView({block: "start", behavior: "smooth"});
+}
+function clearPicked() {
+  if (!picked) return;
+  picked = null; window.lastEstimate = ""; $("result").hidden = true; $("warn").hidden = true;
+  $("addr-open").textContent = "🔍 주소나 아파트 이름으로 찾기"; $("addr-open").classList.remove("on");
+}
+let postcodeReady;
+function loadPostcode() {
+  return postcodeReady || (postcodeReady = new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+    s.onload = ok; s.onerror = () => { postcodeReady = null; s.remove(); no(new Error("postcode")); };
+    document.head.append(s);
+  }));
+}
+async function openAddress() {
+  try {
+    await loadPostcode();
+    const Postcode = (window.kakao && window.kakao.Postcode) || window.daum.Postcode;
+    $("addr-embed").innerHTML = ""; $("addr-layer").hidden = false;
+    new Postcode({oncomplete: pickAddress, width: "100%", height: "100%"}).embed($("addr-embed"));
+  } catch (e) {
+    $("addr-layer").hidden = true; $("manual").open = true;
+    toast("주소 검색이 열리지 않아요. 아래에서 동네를 골라 주세요.");
+  }
+}
+
 function calc() {
   const sido = $("sido").value, gu = $("gu").value, dong = $("dong").value;
   const airport = $("airport").value, hour = Number($("hour").value);
   const pax = Number($("pax").value), bags = Number($("bags").value);
   const dir = document.querySelector('input[name="dir"]:checked').value;
   const warn = $("warn"), res = $("result");
-  const entry = FARES[sido][gu];
-  const place = sido + " " + gu + (dong ? " " + dong : "");
+  const entry = picked && !picked.gu ? null : FARES[sido][gu];
+  const place = picked ? picked.place : sido + " " + gu + (dong ? " " + dong : "");
   const route = dir === "출국" ? place + " → " + airportName(airport) : airportName(airport) + " → " + place;
   warn.hidden = true; res.hidden = true;
 
@@ -316,7 +396,7 @@ function calc() {
   }
 
   if (!entry) {
-    warn.innerHTML = `<strong>${place}</strong>은 아직 실제 운행 자료가 쌓이지 않아 여기서는 금액을 보여드리지 못합니다. 아래 예약 문의로 출발지와 시간을 보내주시면 예상 총액을 바로 알려드립니다.`;
+    warn.innerHTML = `<strong>${esc(place)}</strong>은 아직 실제 운행 자료가 쌓이지 않아 여기서는 금액을 보여드리지 못합니다. 아래 예약 문의로 출발지와 시간을 보내주시면 예상 총액을 바로 알려드립니다.`;
     warn.hidden = false; return;
   }
 
@@ -330,7 +410,7 @@ function calc() {
   chips.push("기준: " + entry.src);
   if (nf > 1) chips.push(`심야 ${Math.round((nf - 1) * 100)}% 적용`);
   showResult({route, base, night, nightPct: Math.round((nf - 1) * 100), toll, total,
-    note: "평균 미터요금 범위입니다. 출발 위치·시간대·교통 상황에 따라 달라지며, 통행료는 영수증 금액 그대로 받습니다.",
+    note: "평균 미터요금 범위이며, 통행료는 영수증 금액 그대로 받습니다.",
     chips});
 }
 function airportName(a) { return a === "T1" ? "인천공항 T1" : a === "T2" ? "인천공항 T2" : "김포공항"; }
@@ -360,19 +440,20 @@ function buildPreview() {
     `성함: ${v("name") || "-"}`,
     `연락처: ${v("phone") || "-"}`,
     `날짜/시간: ${v("date") || "-"} ${v("time") || ""}`.trim(),
-    `${dir === "출국" ? "출발지" : "도착지"}: ${sido} ${gu}${dong ? " " + dong : ""} ${v("addr")}`.trim(),
+    `${dir === "출국" ? "출발지" : "도착지"}: ${picked ? picked.address : sido + " " + gu + (dong ? " " + dong : "")} ${v("addr")}`.trim(),
     `공항: ${airport}`,
     `항공편: ${v("flight") || "-"}`,
     `인원/캐리어: ${$("pax").value}명 / ${$("bags").value}개`,
     `요청: ${v("memo") || "-"}`,
   ];
-  if (window.lastEstimate) lines.push(`조회한 예상요금: ${window.lastEstimate}`);
+  if (window.lastEstimate) lines.push(`조회한 예상요금: ${window.lastEstimate} (교통 상황·이용 시간에 따라 달라질 수 있음)`);
   const text = lines.join("\n");
   $("preview").textContent = text;
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   const num = CONFIG.phone.replace(/[^0-9+]/g, "");
   $("btn-sms").href = `sms:${num}${isIOS ? "&" : "?"}body=${encodeURIComponent(text)}`;
-  $("addr-label").textContent = dir === "출국" ? "출발지 상세 주소 (아파트 동·호수 또는 건물명)" : "도착지 상세 주소 (집·호텔 주소)";
+  $("pick-label").textContent = dir === "출국" ? "출발지 주소" : "도착지 주소";
+  $("addr-label").textContent = picked ? "상세 주소 (동·호수, 만날 곳)" : dir === "출국" ? "출발지 상세 주소 (아파트 동·호수 또는 건물명)" : "도착지 상세 주소 (집·호텔 주소)";
   saveDraft();
   return text;
 }
@@ -382,7 +463,7 @@ function validate() {
   if (!$("phone").value.trim()) missing.push("연락처");
   if (!$("date").value) missing.push("날짜");
   if (!$("time").value) missing.push("시간");
-  if (!$("addr").value.trim()) missing.push("상세 주소");
+  if (!picked && !$("addr").value.trim()) missing.push("상세 주소");
   if (!$("agree").checked) missing.push("동의 체크");
   if (missing.length) { toast(missing.join(", ") + "을(를) 채워주세요"); return false; }
   return true;
@@ -409,13 +490,19 @@ function loadDraft() {
 fillSelects();
 loadDraft();
 $("phone-text").textContent = CONFIG.phone;
-$("sido").addEventListener("change", () => { fillGu(); buildPreview(); });
-$("gu").addEventListener("change", () => { fillDong(); buildPreview(); });
-$("dong").addEventListener("change", buildPreview);
-["airport","hour","pax","bags"].forEach(id => $(id).addEventListener("change", buildPreview));
-document.querySelectorAll('input[name="dir"]').forEach(r => r.addEventListener("change", buildPreview));
+$("addr-open").addEventListener("click", openAddress);
+$("addr-close").addEventListener("click", () => { $("addr-layer").hidden = true; });
+$("sido").addEventListener("change", () => { clearPicked(); fillGu(); buildPreview(); });
+$("gu").addEventListener("change", () => { clearPicked(); fillDong(); buildPreview(); });
+$("dong").addEventListener("change", () => { clearPicked(); buildPreview(); });
+const refresh = () => { if (picked) { window.lastEstimate = ""; calc(); } buildPreview(); };
+["airport","hour","pax","bags"].forEach(id => $(id).addEventListener("change", refresh));
+document.querySelectorAll('input[name="dir"]').forEach(r => r.addEventListener("change", refresh));
 ["name","phone","date","time","addr","flight","memo"].forEach(id => $(id).addEventListener("input", buildPreview));
-$("calc").addEventListener("click", calc);
+$("calc").addEventListener("click", () => {
+  if (!picked && !$("manual").open) { toast("먼저 주소를 찾아 주세요."); openAddress(); return; }
+  calc();
+});
 $("book").addEventListener("submit", e => e.preventDefault());
 $("btn-sms").addEventListener("click", e => { if (!validate()) { e.preventDefault(); return; } buildPreview(); });
 $("btn-kakao").addEventListener("click", async e => {
