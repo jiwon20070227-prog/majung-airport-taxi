@@ -66,8 +66,8 @@
   .line .k { color: var(--muted); font-size: 14px; }
   .line .v { font-family: var(--font-num); font-size: 15px; text-align: right; }
   .line.total { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
-  .line.total .k { color: var(--fg); font-weight: 700; font-size: 15px; }
-  .line.total .v { font-size: 22px; font-weight: 600; color: var(--fg); }
+  .line.total .k { white-space: nowrap; color: var(--fg); font-weight: 700; font-size: 15px; }
+  .line.total .v { font-size: clamp(15px, 4.7vw, 22px); font-weight: 600; color: var(--fg); white-space: nowrap; }
   .note { font-size: 13px; color: var(--muted); }
   .notice { background: var(--warn-soft); color: var(--fg); border-left: 3px solid var(--warn); padding: 10px 12px; border-radius: 6px; font-size: 14px; }
   .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); font-weight: 500; }
