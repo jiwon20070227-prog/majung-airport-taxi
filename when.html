@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="비행기 타는 날, 집에서 몇 시에 나가야 할까요?">
 <meta property="og:description" content="비행기 시간과 출발하는 곳만 넣으면 나갈 시간과 예상 요금이 나와요 | 마중 공항택시">
-<title>공항 가는 날 계산기 | 마중 공항택시</title>
+<title>마중 공항택시 | 집에서 나갈 시간 계산기</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
   :root { --bg:#FFD100; --surface:#fff; --soft:#FFF6C7; --fg:#111; --muted:#4a4a4a; --line:#E6D98F; --yellow:#FFD100; --board:#111; --board-muted:#c9c4ae;
@@ -83,8 +83,8 @@
     <div class="card">
       <div id="fare"></div>
       <p class="note">시간과 요금은 예상이에요. 교통 상황, 이용 시간, 차량 종류(일반택시·콜밴·대형택시)에 따라 달라질 수 있어요.</p>
-      <div class="acts"><a class="kakao" id="kakao" href="https://pf.kakao.com/_DBZDX/chat" target="_blank" rel="noopener">이 시간으로 카카오톡 예약 문의</a><button type="button" class="ghost" id="share">가족에게 보내기</button></div>
-      <p class="note">예약 버튼을 누르면 내용이 복사되고 채팅창이 열려요. 붙여넣어 보내 주세요.</p>
+      <div class="acts"><a class="kakao" id="kakao" href="https://pf.kakao.com/_DBZDX/chat" target="_blank" rel="noopener">마중 공항택시에 카카오톡 예약 문의</a><button type="button" class="ghost" id="share">가족에게 보내기</button></div>
+      <p class="note">누르면 문의 내용이 복사되고 마중 공항택시 채팅창이 열려요. 채팅창에 붙여넣어 보내 주세요.</p>
     </div>
   </section>
 </main>
@@ -171,8 +171,8 @@ function show() {
   else if (!p.fare) $("fare").innerHTML = `<p class="warn">이 동네는 요금 자료를 모으는 중이에요. 예상 요금은 카카오톡으로 알려 드릴게요.</p>`;
   else { fareText = range(p.fare.total); $("fare").innerHTML = `<div class="fare"><span>예상 요금</span><b>${fareText}</b></div><div class="list note"><div><span>미터기 요금</span><span>${range(p.fare.meter)}</span></div>${p.fare.night ? `<div><span>심야 할증</span><span>+${range(p.fare.night)}</span></div>` : ""}<div><span>통행료</span><span>+${range(TOLL)}</span></div></div>`; }
   $("fare").insertAdjacentHTML("beforeend", `<p class="note" style="margin-top:10px">${p.extra ? "가는 동안 심야 할증이 붙는 시간이 있어요. 22~23시 20%, 23~02시 40%, 02~04시 20%예요." : "심야 할증이 없는 시간이에요."}</p>`);
-  last = { ask: `[공항 가는 날 예약 문의]\n출발: ${day(p.leave)} ${hm(p.leave)}\n출발지: ${picked.full}\n도착: 인천공항 ${tname}\n비행기: ${day(flight)} ${hm(flight)}\n인원/캐리어: ${$("pax").value}명 / ${$("bags").value}개\n조회한 예상 요금: ${fareText} (교통 상황·시간·차량 종류에 따라 달라질 수 있음)`,
-    share: `공항 가는 날\n${day(p.leave)} ${hm(p.leave)} 집에서 출발\n${hm(p.arrive)}까지 인천공항 ${tname} 도착\n${day(flight)} ${hm(flight)} 비행기 출발` };
+  last = { ask: `[마중 공항택시 예약 문의]\n출발: ${day(p.leave)} ${hm(p.leave)}\n출발지: ${picked.full}\n도착: 인천공항 ${tname}\n비행기: ${day(flight)} ${hm(flight)}\n인원/캐리어: ${$("pax").value}명 / ${$("bags").value}개\n조회한 예상 요금: ${fareText} (교통 상황·시간·차량 종류에 따라 달라질 수 있음)`,
+    share: `공항 갈 때 집에서 나갈 시간이에요.\n${day(p.leave)} ${hm(p.leave)} 집에서 출발\n${hm(p.arrive)}까지 인천공항 ${tname} 도착\n${day(flight)} ${hm(flight)} 비행기 출발\n\n마중 공항택시 계산기로 봤어요 (예상 시간)\nhttps://jiwon20070227-prog.github.io/majung-airport-taxi/when.html` };
   $("out").hidden = false; $("board").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 $("form").onsubmit = e => { e.preventDefault(); show(); };
